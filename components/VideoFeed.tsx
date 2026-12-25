@@ -46,6 +46,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import VideoItem from './VideoItem';
 import FeedStatus from './FeedStatus';
+import { demoVideosFor, withDemoVideos } from '../data/demoVideos';
 import { elevation } from '../theme/elevation';
 import { videoService } from '../services/videoService';
 import { Video } from '../types/database';
@@ -188,11 +189,13 @@ export default function VideoFeed({
       const data = await videoService.getVideos(0, 20, filter === 'All' ? undefined : filter);
       console.log('📹 Loaded from DB:', data.length, 'videos');
       
-      setVideos(data);
+      setVideos(withDemoVideos(data, filter));
     } catch (err) {
       console.error('❌ Error loading videos:', err);
-      setError('load_failed');
-      setVideos([]);
+      // Server failed: show the local demo videos instead of an error, if we have any for this filter
+      const demos = demoVideosFor(filter);
+      setError(demos.length === 0 ? 'load_failed' : null);
+      setVideos(demos);
     } finally {
       setLoading(false);
     }

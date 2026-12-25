@@ -65,6 +65,7 @@ import CaptionSheet from './CaptionSheet';
 import { space } from '../theme/spacing';
 import { elevation } from '../theme/elevation';
 import FeedStatus from './FeedStatus';
+import { demoVideosFor, withDemoVideos } from '../data/demoVideos';
 import { RootStackParamList } from '../navigation/RootNavigator';
 
 const { width } = Dimensions.get('window');
@@ -100,11 +101,13 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
       const data = await videoService.getVideos(0, 20, filter === 'All' ? undefined : filter);
       console.log('📹 [WEB] Loaded from DB:', data.length, 'videos');
       
-      setVideos(data);
+      setVideos(withDemoVideos(data, filter));
     } catch (err) {
       console.error('❌ [WEB] Error loading videos:', err);
-      setLoadFailed(true);
-      setVideos([]);
+      // Server failed: show the local demo videos instead of an error, if we have any for this filter
+      const demos = demoVideosFor(filter);
+      setLoadFailed(demos.length === 0);
+      setVideos(demos);
     } finally {
       setLoading(false);
     }
