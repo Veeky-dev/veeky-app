@@ -133,7 +133,19 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
 
   // Gesture control (Shorts-like: one gesture = one step)
   const touchStartYRef = useRef<number | null>(null);
+  // Wheel gesture tracking. A Mac trackpad keeps sending wheel events
+  // (momentum) for a second or more after a fast swipe, so a fixed timeout
+  // isn't enough: we stay locked until the wheel goes quiet.
   const wheelLockRef = useRef(false);
+  const wheelStepTimeRef = useRef(0);
+  const wheelLastAbsRef = useRef(0);
+  const wheelQuietTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (wheelQuietTimerRef.current) clearTimeout(wheelQuietTimerRef.current);
+    };
+  }, []);
 
   const clampIndex = (idx: number, max: number) => Math.max(0, Math.min(max, idx));
 
@@ -239,19 +251,37 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
   const handleWheel = (e: any) => {
     if (anyModalOpen) return; // Block scrolling when modal is open
     if (!feedActive) return;
-    if (wheelLockRef.current) return;
-
-    wheelLockRef.current = true;
 
     const deltaY = e?.nativeEvent?.deltaY ?? e?.deltaY ?? 0;
-    const dir = deltaY > 0 ? 1 : -1;
+    const abs = Math.abs(deltaY);
+    if (abs < 1) return;
 
-    goToIndex(activeIndexRef.current + dir, true);
+    const now = Date.now();
 
-    // Lock long enough to avoid multiple steps from one wheel fling
-    setTimeout(() => {
+    // Unlock only after the wheel has been quiet for a moment
+    if (wheelQuietTimerRef.current) clearTimeout(wheelQuietTimerRef.current);
+    wheelQuietTimerRef.current = setTimeout(() => {
       wheelLockRef.current = false;
-    }, 320);
+      wheelLastAbsRef.current = 0;
+    }, 200);
+
+    if (wheelLockRef.current) {
+      // Momentum fades out, so a clear jump in speed after a short pause
+      // means the user started a new swipe before the old one finished.
+      const isNewSwipe =
+        now - wheelStepTimeRef.current > 400 &&
+        abs > 20 &&
+        abs > wheelLastAbsRef.current * 2;
+      wheelLastAbsRef.current = abs;
+      if (!isNewSwipe) return;
+    }
+
+    wheelLockRef.current = true;
+    wheelStepTimeRef.current = now;
+    wheelLastAbsRef.current = abs;
+
+    const dir = deltaY > 0 ? 1 : -1;
+    goToIndex(activeIndexRef.current + dir, true);
   };
 
   const handleTouchStart = (e: any) => {
