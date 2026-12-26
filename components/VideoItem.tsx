@@ -51,6 +51,7 @@ import {
 } from 'react-native';
 
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { feedSound, useFeedMuted } from '../utils/feedSound';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -86,7 +87,19 @@ const VideoItem = React.memo(
   // Native video player (Expo)
   const player = useVideoPlayer(uri, (p) => {
     p.loop = true; // All videos loop on native
+    p.muted = feedSound.isMuted(); // Start muted; the speaker button turns sound on for the whole feed
   });
+
+  // Sound on/off is shared by all feed videos and kept while scrolling
+  const muted = useFeedMuted();
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      if (videoRef.current) videoRef.current.muted = muted;
+    } else {
+      try { player.muted = muted; } catch {}
+    }
+  }, [muted, player]);
+  const handleToggleSound = useCallback(() => feedSound.setMuted(!feedSound.isMuted()), []);
 
   // Web video <video> element ref
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -514,6 +527,8 @@ const VideoItem = React.memo(
         onDetails={handleDetails}
         onInfluencer={handleInfluencer}
         onTagPress={handleTagPress}
+        muted={muted}
+        onToggleSound={handleToggleSound}
       />
 
       {/* Comments popup */}
@@ -571,6 +586,9 @@ type OverlayProps = {
 
   // ✅ NEW: tag click handler
   onTagPress: (tag: string) => void;
+
+  muted: boolean;
+  onToggleSound: () => void;
 };
 
 const VideoOverlay = React.memo(function VideoOverlay({
@@ -587,6 +605,8 @@ const VideoOverlay = React.memo(function VideoOverlay({
   onDetails,
   onInfluencer,
   onTagPress,
+  muted,
+  onToggleSound,
 }: OverlayProps) {
   // Caption is shown in 2 lines; "עוד" opens the full text in CaptionSheet
   const caption = video.description?.trim() ?? '';
@@ -617,6 +637,15 @@ const VideoOverlay = React.memo(function VideoOverlay({
 
       {/* RIGHT-SIDE ACTION BUTTONS */}
       <View style={overlayStyles.rightActions}>
+        <TouchableOpacity
+          style={overlayStyles.actionBtn}
+          onPress={onToggleSound}
+          activeOpacity={0.7}
+          accessibilityLabel={muted ? 'הפעלת סאונד' : 'השתקה'}
+        >
+          <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={28} color="#fff" />
+        </TouchableOpacity>
+
         <TouchableOpacity 
           style={overlayStyles.actionBtn} 
           onPress={onLike}

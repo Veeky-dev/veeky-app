@@ -67,6 +67,7 @@ import { elevation } from '../theme/elevation';
 import FeedStatus from './FeedStatus';
 import { demoVideosFor, withDemoVideos } from '../data/demoVideos';
 import { RootStackParamList } from '../navigation/RootNavigator';
+import { feedSound, useFeedMuted } from '../utils/feedSound';
 
 const { width } = Dimensions.get('window');
 
@@ -157,8 +158,15 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
       if (!videoEl) return;
 
       if (idx === index) {
-        // Play from current position (don't restart)
-        videoEl.play().catch(() => {});
+        // Play from current position (don't restart).
+        // If the browser blocks playing with sound, fall back to muted so the video never stays black.
+        videoEl.muted = feedSound.isMuted();
+        videoEl.play().catch(() => {
+          if (videoEl.muted) return;
+          feedSound.setMuted(true);
+          videoEl.muted = true;
+          videoEl.play().catch(() => {});
+        });
       } else {
         videoEl.pause();
       }
@@ -224,6 +232,25 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
       videoRefs.current.forEach((v: HTMLVideoElement | null) => v?.pause());
     };
   }, [filteredData.length, feedActive, activeIndex]);
+
+  // Sound on/off for the whole feed; kept while scrolling between videos
+  const muted = useFeedMuted();
+  useEffect(() => {
+    videoRefs.current.forEach((v: HTMLVideoElement | null) => {
+      if (v) v.muted = muted;
+    });
+  }, [muted]);
+
+  // Unmute inside the tap itself, so Safari treats it as a user gesture
+  const handleToggleSound = () => {
+    const next = !feedSound.isMuted();
+    videoRefs.current.forEach((v: HTMLVideoElement | null) => {
+      if (v) v.muted = next;
+    });
+    feedSound.setMuted(next);
+    const active = videoRefs.current[activeIndexRef.current];
+    if (active?.paused) active.play().catch(() => {});
+  };
 
   /**
    * Called when user taps on the video → toggles play/pause
@@ -342,6 +369,9 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
             height={height}
             provideRef={(el) => (videoRefs.current[index] = el)}
             onToggle={handleToggleFromItem}
+            muted={muted}
+            onToggleSound={handleToggleSound}
+            preload={Math.abs(index - activeIndex) <= 1 ? 'auto' : 'metadata'}
             onModalChange={setAnyModalOpen}
           />
         ))}
@@ -362,6 +392,9 @@ type WebVideoItemProps = {
   provideRef: (el: HTMLVideoElement | null) => void;
   onToggle: (index: number) => 'play' | 'pause';
   onModalChange: (open: boolean) => void;
+  muted: boolean;
+  onToggleSound: () => void;
+  preload: 'auto' | 'metadata';
 };
 
 function WebVideoItem({
@@ -371,6 +404,9 @@ function WebVideoItem({
   provideRef,
   onToggle,
   onModalChange,
+  muted,
+  onToggleSound,
+  preload,
 }: WebVideoItemProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -571,15 +607,21 @@ function WebVideoItem({
         {/* RAW HTML5 VIDEO ELEMENT */}
         <video
           ref={(el: HTMLVideoElement | null) => {
+            // Set muted on the element itself: React's muted prop doesn't reach the
+            // HTML attribute, and browsers only autoplay muted videos.
+            if (el) {
+              el.defaultMuted = true;
+              el.muted = feedSound.isMuted();
+            }
             provideRef(el);
             videoRef.current = el;
           }}
           src={video.video_url}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           playsInline
-          muted={false}
+          muted={muted}
           loop
-          autoPlay
+          preload={preload}
         />
 
         {/* Tap layer for toggle play/pause */}
@@ -664,6 +706,14 @@ function WebVideoItem({
 
         {/* RIGHT ACTION BUTTONS */}
         <View style={styles.rightActions}>
+          <TouchableOpacity
+            style={styles.actionBtn}
+            onPress={onToggleSound}
+            accessibilityLabel={muted ? 'הפעלת סאונד' : 'השתקה'}
+          >
+            <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={28} color="#fff" />
+          </TouchableOpacity>
+
           <TouchableOpacity style={styles.actionBtn} onPress={handleLike}>
             <Ionicons
               name={isLiked ? 'heart' : 'heart-outline'}
