@@ -65,6 +65,7 @@ import CaptionSheet from './CaptionSheet';
 import { space } from '../theme/spacing';
 import { elevation } from '../theme/elevation';
 import FeedStatus from './FeedStatus';
+import VideoLoadState from './VideoLoadState';
 import { demoVideosFor, withDemoVideos } from '../data/demoVideos';
 import { RootStackParamList } from '../navigation/RootNavigator';
 import { feedSound, useFeedMuted } from '../utils/feedSound';
@@ -372,6 +373,7 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
             muted={muted}
             onToggleSound={handleToggleSound}
             preload={Math.abs(index - activeIndex) <= 1 ? 'auto' : 'metadata'}
+            isActive={feedActive && index === activeIndex}
             onModalChange={setAnyModalOpen}
           />
         ))}
@@ -395,6 +397,7 @@ type WebVideoItemProps = {
   muted: boolean;
   onToggleSound: () => void;
   preload: 'auto' | 'metadata';
+  isActive: boolean;
 };
 
 function WebVideoItem({
@@ -407,6 +410,7 @@ function WebVideoItem({
   muted,
   onToggleSound,
   preload,
+  isActive,
 }: WebVideoItemProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
@@ -601,6 +605,42 @@ function WebVideoItem({
     return () => el.removeEventListener('timeupdate', handleTimeUpdate);
   }, []);
 
+  // Loader until the first frame is ready; "try again" card if the file fails
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.error) setLoadState('error');
+    else if (el.readyState >= 2) setLoadState('ready');
+
+    const onReady = () => setLoadState('ready');
+    const onError = () => setLoadState('error');
+    el.addEventListener('loadeddata', onReady);
+    el.addEventListener('error', onError);
+    return () => {
+      el.removeEventListener('loadeddata', onReady);
+      el.removeEventListener('error', onError);
+    };
+  }, []);
+
+  // If the visible video is still loading after 15s, offer "try again" instead of an endless spinner
+  useEffect(() => {
+    if (!isActive || loadState !== 'loading') return;
+    const t = setTimeout(() => setLoadState('error'), 15000);
+    return () => clearTimeout(t);
+  }, [isActive, loadState]);
+
+  const handleRetry = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    setLoadState('loading');
+    el.load();
+    if (isActive) {
+      el.muted = feedSound.isMuted();
+      el.play().catch(() => {});
+    }
+  };
+
   return (
     <View style={[styles.itemContainer, { height }]}>
       <View style={styles.videoWrapper}>
@@ -631,6 +671,15 @@ function WebVideoItem({
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
         />
+
+        {/* Loader / "try again" card, so a video is never just black */}
+        {loadState !== 'ready' && (
+          <VideoLoadState
+            status={loadState}
+            thumbnailUrl={video.thumbnail_url}
+            onRetry={handleRetry}
+          />
+        )}
 
         {/* Center feedback icon */}
         {tapIcon && (

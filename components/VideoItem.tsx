@@ -52,6 +52,7 @@ import {
 
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { feedSound, useFeedMuted } from '../utils/feedSound';
+import VideoLoadState from './VideoLoadState';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -211,7 +212,6 @@ const VideoItem = React.memo(
       };
     } else {
       if (isActive) {
-        setLoading(false);
         player.play();
         setIsPlaying(true);
       } else {
@@ -220,6 +220,31 @@ const VideoItem = React.memo(
       }
     }
   }, [isActive, player]);
+
+  // Native: loader until the player is ready, "try again" card if it fails
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const apply = (status: string) => {
+      setLoading(status === 'loading' || status === 'idle');
+      setError(status === 'error');
+    };
+    apply(player.status);
+    const sub = player.addListener('statusChange', ({ status }) => apply(status));
+    return () => sub.remove();
+  }, [player]);
+
+  const handleRetry = useCallback(() => {
+    setError(false);
+    setLoading(true);
+    if (Platform.OS === 'web') {
+      videoRef.current?.load();
+    } else {
+      try {
+        player.replace(uri);
+        if (isActive) player.play();
+      } catch {}
+    }
+  }, [player, uri, isActive]);
 
   /* --------------------------------------------------------------------- *
    *                CLEANUP: stop video on component unmount
@@ -481,35 +506,13 @@ const VideoItem = React.memo(
         </View>
       )}
 
-      {/* Loading state */}
-      {loading && (
-        <View style={styles.loadingContainer}>
-          <View style={styles.spinner}>
-            <Ionicons name="hourglass-outline" size={48} color="#fff" />
-          </View>
-          <Text style={styles.loadingText}>טוען וידאו...</Text>
-        </View>
-      )}
-      
-      {/* Error state with retry */}
-      {error && (
-        <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle-outline" size={64} color="#FF3B5C" />
-          <Text style={styles.errorText}>שגיאה בטעינת הסרטון</Text>
-          <TouchableOpacity 
-            style={styles.retryBtn}
-            onPress={() => {
-              setError(false);
-              setLoading(true);
-              if (Platform.OS === 'web' && videoRef.current) {
-                videoRef.current.load();
-              }
-            }}
-          >
-            <Ionicons name="refresh-outline" size={20} color="#fff" />
-            <Text style={styles.retryText}>נסה שוב</Text>
-          </TouchableOpacity>
-        </View>
+      {/* Loader / "try again" card, so a video is never just black */}
+      {(loading || error) && (
+        <VideoLoadState
+          status={error ? 'error' : 'loading'}
+          thumbnailUrl={video.thumbnail_url}
+          onRetry={handleRetry}
+        />
       )}
 
       {/* OVERLAY */}
@@ -766,56 +769,6 @@ const styles = StyleSheet.create({
   video: {
     height: '100%',
     width: '100%',
-  },
-  loadingContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.9)',
-    zIndex: 1,
-  },
-  errorContainer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#000',
-    zIndex: 1,
-  },
-  errorText: {
-    color: '#fff',
-    fontSize: 16,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  loadingText: {
-    color: '#fff',
-    fontSize: 14,
-    marginTop: 12,
-  },
-  spinner: {
-    marginBottom: 8,
-  },
-  retryBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#00D5FF',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 24,
-  },
-  retryText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
   },
   progressContainer: {
     position: 'absolute',
