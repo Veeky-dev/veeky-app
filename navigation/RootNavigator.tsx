@@ -157,11 +157,11 @@ function MainTabs() {
       }}
     >
       {/* Main video feed tab */}
-      <Tab.Screen name="Home" component={HomeFeedScreen} />
+      <Tab.Screen name="Home" component={HomeFeedScreen} options={{ tabBarLabel: 'בית' }} />
       {/* Add new video tab */}
-      <Tab.Screen name="AddVideo" component={AddVideoScreen} />
+      <Tab.Screen name="AddVideo" component={AddVideoScreen} options={{ tabBarLabel: 'העלאה' }} />
       {/* Profile (with nested stack) tab */}
-      <Tab.Screen name="Profile" component={ProfileNavigator} />
+      <Tab.Screen name="Profile" component={ProfileNavigator} options={{ tabBarLabel: 'פרופיל' }} />
     </Tab.Navigator>
   );
 }

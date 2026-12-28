@@ -24,6 +24,8 @@
       "edgeToEdgeEnabled": true
     },
     "web": {
+      "name": "Veeky",
+      "shortName": "Veeky",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [

@@ -92,10 +92,10 @@ export default function HomeFeedScreen({ route }: any) {
    */
   const filters: FilterItem[] = [
     { key: 'search', icon: 'search-outline', label: '' },
-    { key: 'All', label: 'All' },
-    { key: 'Trips', label: 'Trips' },
-    { key: 'Lodging', label: 'Lodging' },
-    { key: 'Entertainment', label: 'Entertainment' },
+    { key: 'All', label: 'הכל' },
+    { key: 'Trips', label: 'טיולים' },
+    { key: 'Lodging', label: 'לינה' },
+    { key: 'Entertainment', label: 'בילויים' },
     { key: 'location', icon: 'location-outline', label: '' },
   ];
 

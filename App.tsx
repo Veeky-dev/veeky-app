@@ -66,7 +66,11 @@ export default function App() {
          * Required by React Navigation.
          * Manages navigation state, deep linking, and screen transitions.
          */}
-        <NavigationContainer linking={linking}>
+        <NavigationContainer
+          linking={linking}
+          // Browser tab always says "Veeky" (screen titles were coming out as "undefined")
+          documentTitle={{ formatter: () => 'Veeky' }}
+        >
           {/**
            * RootNavigator:
            * --------------------------------------------------------------
