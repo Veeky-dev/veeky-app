@@ -747,7 +747,7 @@ function WebVideoItem({
                 onPress={() => handleTagPress(tag)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.tagText}>#{tag}</Text>
+                <Text style={styles.tagText}>{tag}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>

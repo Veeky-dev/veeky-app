@@ -632,7 +632,7 @@ const VideoOverlay = React.memo(function VideoOverlay({
               onPress={() => onTagPress(tag)}
               activeOpacity={0.8}
             >
-              <Text style={overlayStyles.tagText}>#{tag}</Text>
+              <Text style={overlayStyles.tagText}>{tag}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
