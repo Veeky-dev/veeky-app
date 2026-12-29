@@ -22,7 +22,7 @@
  * • Uses only local video data (VideoData type)
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 // VideoData type is imported from VideoFeed – describes the trip info
 import { VideoData } from './VideoFeed';
+import { buildTripItems, formatPrice, parsePrice, TripItem } from '../utils/tripItems';
 
 type Props = {
   visible: boolean;     // Whether modal is displayed
@@ -60,6 +61,29 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
     e.stopPropagation();
   };
 
+  // Trip items the user can include or leave out; price follows the selection
+  const items = useMemo(() => buildTripItems(video as any), [video]);
+  const [selected, setSelected] = useState<Set<TripItem['id']>>(() => new Set(items.map((i) => i.id)));
+  useEffect(() => {
+    // Every time the sheet opens, start with everything included
+    if (visible) setSelected(new Set(items.map((i) => i.id)));
+  }, [visible, items]);
+
+  const toggleItem = (id: TripItem['id']) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const hasPrices = parsePrice((video as any).price) != null;
+  const total = items.reduce((sum, i) => sum + (selected.has(i.id) && i.price ? i.price : 0), 0);
+  const nothingSelected = selected.size === 0;
+  const days = (video as any).days as number | null | undefined;
+  const description = ((video as any).description as string | null | undefined)?.trim();
+
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
       <View style={styles.container} onStartShouldSetResponder={() => true} onWheel={handleWheel}>
@@ -68,7 +92,7 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
           <View>
             <Text style={styles.title}>{video.title}</Text>
             <Text style={styles.subtitle}>
-              {video.days} ימים • {video.location}
+              {[days ? `${days} ימים` : null, video.location].filter(Boolean).join(' • ')}
             </Text>
           </View>
 
@@ -77,8 +101,49 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
           </TouchableOpacity>
         </View>
 
-        {/* Scrollable itinerary list */}
-        <ScrollView style={styles.scrollView}>
+        {/* Scrollable content: short text, trip items, then the day-by-day itinerary */}
+        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
+          {!!description && (
+            <Text style={styles.description} numberOfLines={3}>
+              {description}
+            </Text>
+          )}
+
+          <Text style={styles.sectionTitle}>מה כלול בטיול</Text>
+          <Text style={styles.sectionHint}>מסמנים מה רוצים, והמחיר מתעדכן</Text>
+          <View style={styles.itemsCard}>
+            {items.map((item, idx) => {
+              const on = selected.has(item.id);
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.itemRow, idx > 0 && styles.itemRowDivider]}
+                  onPress={() => toggleItem(item.id)}
+                  activeOpacity={0.7}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                >
+                  <Ionicons
+                    name={on ? 'checkbox' : 'square-outline'}
+                    size={24}
+                    color={on ? '#00D5FF' : '#666'}
+                  />
+                  <Ionicons name={item.icon} size={22} color={on ? '#fff' : '#666'} />
+                  <View style={styles.itemTexts}>
+                    <Text style={[styles.itemTitle, !on && styles.itemOff]}>{item.title}</Text>
+                    <Text style={styles.itemDetail}>{item.detail}</Text>
+                  </View>
+                  {item.price != null && (
+                    <Text style={[styles.itemPrice, !on && styles.itemOff]}>{formatPrice(item.price)}</Text>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {Array.isArray(video.itinerary) && video.itinerary.length > 0 && (
+            <Text style={styles.sectionTitle}>המסלול יום אחרי יום</Text>
+          )}
           {video.itinerary && Array.isArray(video.itinerary) && video.itinerary.map((day) => (
               <View key={day.day} style={styles.dayCard}>
 
@@ -129,9 +194,25 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
 
         {/* Footer section – Booking button */}
         <View style={styles.footer}>
-          <TouchableOpacity style={styles.bookBtn} onPress={onClose}>
+          {hasPrices && (
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>
+                {nothingSelected ? 'לא נבחרו פריטים' : `סה״כ ל-${selected.size} פריטים`}
+              </Text>
+              <Text style={styles.totalValue}>{formatPrice(total)}</Text>
+            </View>
+          )}
+          <TouchableOpacity
+            style={[styles.bookBtn, nothingSelected && styles.bookBtnDisabled]}
+            onPress={onClose}
+            disabled={nothingSelected}
+          >
             <Text style={styles.bookBtnText}>
-              הזמן עכשיו • {video.price}
+              {nothingSelected
+                ? 'בחרו לפחות פריט אחד'
+                : hasPrices
+                  ? `הזמן עכשיו • ${formatPrice(total)}`
+                  : 'הזמן עכשיו'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -177,6 +258,100 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
     padding: 16,
+  },
+
+  scrollContent: {
+    paddingBottom: 32,
+  },
+
+  description: {
+    color: '#ccc',
+    fontSize: 14,
+    lineHeight: 20,
+    marginBottom: 20,
+  },
+
+  sectionTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+
+  sectionHint: {
+    color: '#888',
+    fontSize: 13,
+    marginBottom: 10,
+  },
+
+  // Trip items (checkbox list)
+  itemsCard: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    marginBottom: 24,
+  },
+
+  // Hebrew order: checkbox on the right, price on the left
+  itemRow: {
+    flexDirection: 'row-reverse',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+  },
+
+  itemRowDivider: {
+    borderTopWidth: 1,
+    borderTopColor: '#2a2a2a',
+  },
+
+  itemTexts: {
+    flex: 1,
+  },
+
+  itemTitle: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+
+  itemDetail: {
+    color: '#888',
+    fontSize: 12,
+    marginTop: 2,
+  },
+
+  itemPrice: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  itemOff: {
+    color: '#666',
+    textDecorationLine: 'line-through',
+  },
+
+  totalRow: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+
+  totalLabel: {
+    color: '#888',
+    fontSize: 14,
+  },
+
+  totalValue: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+
+  bookBtnDisabled: {
+    backgroundColor: '#333',
   },
 
   // Each day card
