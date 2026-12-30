@@ -334,6 +334,10 @@ export default function WebVideoFeed({ filter = 'All', initialVideoId, feedActiv
     const delta = endY - startY;
     const threshold = 40;
 
+    // A tap (finger barely moved) is not a swipe: don't touch the scroll position,
+    // or the snap-back scroll cancels taps on buttons like "הזמנה מהירה" on phones.
+    if (Math.abs(delta) < 10) return;
+
     if (delta <= -threshold) goToIndex(activeIndexRef.current + 1, true); // swipe up => next
     else if (delta >= threshold) goToIndex(activeIndexRef.current - 1, true); // swipe down => prev
     else goToIndex(activeIndexRef.current, true); // snap back
