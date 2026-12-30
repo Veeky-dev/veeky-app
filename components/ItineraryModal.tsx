@@ -36,6 +36,7 @@ import { Ionicons } from '@expo/vector-icons';
 // VideoData type is imported from VideoFeed – describes the trip info
 import { VideoData } from './VideoFeed';
 import { buildTripItems, formatPrice, parsePrice, TripItem } from '../utils/tripItems';
+import TripSummaryModal from './TripSummaryModal';
 
 type Props = {
   visible: boolean;     // Whether modal is displayed
@@ -81,6 +82,7 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
   const hasPrices = parsePrice((video as any).price) != null;
   const total = items.reduce((sum, i) => sum + (selected.has(i.id) && i.price ? i.price : 0), 0);
   const nothingSelected = selected.size === 0;
+  const [summaryVisible, setSummaryVisible] = useState(false);
   const days = (video as any).days as number | null | undefined;
   const description = ((video as any).description as string | null | undefined)?.trim();
 
@@ -204,7 +206,7 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
           )}
           <TouchableOpacity
             style={[styles.bookBtn, nothingSelected && styles.bookBtnDisabled]}
-            onPress={onClose}
+            onPress={() => setSummaryVisible(true)}
             disabled={nothingSelected}
           >
             <Text style={styles.bookBtnText}>
@@ -217,6 +219,14 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Reserve → trip summary with the items picked above */}
+      <TripSummaryModal
+        visible={visible && summaryVisible}
+        video={video}
+        selectedIds={items.filter((i) => selected.has(i.id)).map((i) => i.id)}
+        onClose={() => setSummaryVisible(false)}
+      />
     </Modal>
   );
 }

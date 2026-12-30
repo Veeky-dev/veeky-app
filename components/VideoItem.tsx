@@ -53,6 +53,7 @@ import {
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { feedSound, useFeedMuted } from '../utils/feedSound';
 import VideoLoadState from './VideoLoadState';
+import TripSummaryModal from './TripSummaryModal';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -400,7 +401,16 @@ const VideoItem = React.memo(
       console.log('Share error:', err);
     }
   }, [video.title, video.location]);
-  const handleBook = React.useCallback(() => {}, []);
+  // "הזמנה מהירה" → trip summary with every item included
+  const [summaryVisible, setSummaryVisible] = useState(false);
+  const handleBook = React.useCallback(() => {
+    setSummaryVisible(true);
+    if (Platform.OS === 'web') {
+      videoRef.current?.pause();
+    } else {
+      try { player.pause(); } catch {}
+    }
+  }, [player]);
   const handleDetails = React.useCallback(() => {
     setItineraryVisible(true);
     // Pause video when opening details
@@ -542,6 +552,8 @@ const VideoItem = React.memo(
       />
 
       {/* Trip details modal */}
+      <TripSummaryModal visible={summaryVisible} video={video} onClose={() => setSummaryVisible(false)} />
+
       <ItineraryModal
         visible={itineraryVisible}
         video={video}

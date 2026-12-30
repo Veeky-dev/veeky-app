@@ -61,6 +61,7 @@ import { videoService } from '../services/videoService';
 import { storage } from '../utils/storage';
 import CommentsModal from './CommentsModal';
 import ItineraryModal from './ItineraryModal';
+import TripSummaryModal from './TripSummaryModal';
 import CaptionSheet from './CaptionSheet';
 import { space } from '../theme/spacing';
 import { elevation } from '../theme/elevation';
@@ -568,6 +569,18 @@ function WebVideoItem({
     onModalChange(false);
   };
 
+  // "הזמנה מהירה" → trip summary with every item included
+  const [summaryVisible, setSummaryVisible] = useState(false);
+  const handleQuickBook = () => {
+    videoRef.current?.pause();
+    setSummaryVisible(true);
+    onModalChange(true);
+  };
+  const handleCloseSummary = () => {
+    setSummaryVisible(false);
+    onModalChange(false);
+  };
+
   // Caption is shown in 2 lines; "עוד" opens the full text in CaptionSheet
   const caption = video.description?.trim() ?? '';
   const [captionVisible, setCaptionVisible] = useState(false);
@@ -832,7 +845,7 @@ function WebVideoItem({
               <Text style={styles.detailsBtnText}>פרטים</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.bookBtn} onPress={() => {}}>
+            <TouchableOpacity style={styles.bookBtn} onPress={handleQuickBook}>
               <Text style={styles.bookBtnText}>הזמנה מהירה</Text>
             </TouchableOpacity>
           </View>
@@ -852,6 +865,8 @@ function WebVideoItem({
         video={video}
         onClose={handleCloseItinerary}
       />
+
+      <TripSummaryModal visible={summaryVisible} video={video} onClose={handleCloseSummary} />
 
       {/* CAPTION SHEET */}
       <CaptionSheet
