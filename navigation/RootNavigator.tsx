@@ -11,7 +11,6 @@
  *
  *  - MainTabs (Tab.Navigator)
  *      - Home        → Main video feed screen
- *      - AddVideo    → Screen for adding/uploading a new video
  *      - Profile     → Nested stack for all profile-related screens
  *
  *  - ProfileNavigator (ProfileStack.Navigator)
@@ -24,7 +23,7 @@
  * Notes:
  *  - Uses React Navigation (native stack + bottom tabs).
  *  - Uses Expo Haptics to give a small vibration when switching tabs.
- *  - Icon mapping for tabs is done based on the route name (Home/AddVideo/Profile).
+ *  - Icon mapping for tabs is done based on the route name (Home/Profile).
  */
 
 import React, { useEffect, useState } from 'react';
@@ -59,6 +58,7 @@ export type ProfileStackParamList = {
   Liked: undefined;
   Orders: undefined;
   Messages: undefined;
+  AddVideo: undefined;
   Settings: undefined;
 };
 
@@ -80,12 +80,10 @@ export type RootStackParamList = {
 /**
  * Type definitions for the bottom tab navigator (main app navigation).
  * - Home: video feed (optional videoId to jump to a specific video)
- * - AddVideo: screen to upload a video
  * - Profile: nested profile stack
  */
 type MainTabsParamList = {
   Home: { videoId?: string } | undefined;
-  AddVideo: undefined;
   Profile: undefined;
 };
 
@@ -107,6 +105,8 @@ function ProfileNavigator() {
       <ProfileStack.Screen name="Orders" component={OrdersScreen} />
       {/* Messages with trip creators (empty state for now) */}
       <ProfileStack.Screen name="Messages" component={MessagesScreen} />
+      {/* Upload a trip video (opened from the profile; no longer a bottom tab) */}
+      <ProfileStack.Screen name="AddVideo" component={AddVideoScreen} />
       {/* Saved videos / trips */}
       <ProfileStack.Screen name="Saves" component={SavesScreen} />
       {/* Liked videos / trips */}
@@ -121,7 +121,6 @@ function ProfileNavigator() {
  * Bottom tab navigator for the main part of the app.
  * Contains:
  *  - Home feed
- *  - AddVideo
  *  - Profile stack
  *
  * Also sets up:
@@ -147,7 +146,6 @@ function MainTabs() {
           let iconName: keyof typeof Ionicons.glyphMap = 'home-outline';
 
           if (route.name === 'Home') iconName = 'home-outline';
-          else if (route.name === 'AddVideo') iconName = 'add-circle-outline';
           else if (route.name === 'Profile') iconName = 'person-outline';
 
           return <Ionicons name={iconName} size={size} color={color} />;
@@ -162,8 +160,6 @@ function MainTabs() {
     >
       {/* Main video feed tab */}
       <Tab.Screen name="Home" component={HomeFeedScreen} options={{ tabBarLabel: 'בית' }} />
-      {/* Add new video tab */}
-      <Tab.Screen name="AddVideo" component={AddVideoScreen} options={{ tabBarLabel: 'העלאה' }} />
       {/* Profile (with nested stack) tab */}
       <Tab.Screen name="Profile" component={ProfileNavigator} options={{ tabBarLabel: 'פרופיל' }} />
     </Tab.Navigator>

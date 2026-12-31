@@ -44,6 +44,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { haptics } from '../utils/haptics';
+import { useNavigation } from '@react-navigation/native';
 
 /**
  * Categories supported in the app.
@@ -52,6 +53,7 @@ import { haptics } from '../utils/haptics';
 type Category = 'Trips' | 'Lodging' | 'Entertainment';
 
 export default function AddVideoScreen() {
+  const navigation = useNavigation();
   /**
    * Form state (controlled inputs).
    * - videoUri / videoName come from the file picker (local file, not uploaded yet).
@@ -146,6 +148,12 @@ export default function AddVideoScreen() {
           HEADER: Title + subtitle
          ------------------------------------------------------------ */}
       <View style={styles.header}>
+        {/* Back to the profile (upload is opened from there) */}
+        {navigation.canGoBack() && (
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} accessibilityLabel="חזרה">
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+        )}
         <Text style={styles.headerTitle}>העלאת וידאו חדש</Text>
         <Text style={styles.headerSubtitle}>שתף את חוויית הטיול שלך</Text>
       </View>
@@ -319,6 +327,11 @@ const styles = StyleSheet.create({
   header: {
     padding: 24,
     paddingTop: 60,
+  },
+  backBtn: {
+    alignSelf: 'flex-start',
+    padding: 4,
+    marginBottom: 12,
   },
   headerTitle: {
     fontSize: 28,

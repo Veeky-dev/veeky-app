@@ -41,7 +41,6 @@ export default function App() {
           path: 'main',
           screens: {
             Home: 'home',
-            AddVideo: 'add',
             Profile: 'profile',
           },
         },

@@ -157,7 +157,7 @@ export default function ProfileScreen() {
           label="העלאת סרטון"
           card={card}
           text={text}
-          onPress={() => navigation.getParent()?.navigate('AddVideo' as never)}
+          onPress={() => navigation.navigate('AddVideo')}
         />
         <ActionButton
           icon="chatbubbles-outline"
