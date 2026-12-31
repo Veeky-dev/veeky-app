@@ -149,13 +149,40 @@ export default function ProfileScreen() {
       </View>
 
       {/* ------------------------------------------------------------
+          MAIN ACTIONS: upload / messages / booking history
+         ------------------------------------------------------------ */}
+      <View style={[styles.actions, { borderBottomColor: border }]}>
+        <ActionButton
+          icon="cloud-upload-outline"
+          label="העלאת סרטון"
+          card={card}
+          text={text}
+          onPress={() => navigation.getParent()?.navigate('AddVideo' as never)}
+        />
+        <ActionButton
+          icon="chatbubbles-outline"
+          label="הודעות"
+          card={card}
+          text={text}
+          onPress={() => navigation.navigate('Messages')}
+        />
+        <ActionButton
+          icon="receipt-outline"
+          label="היסטוריית הזמנות"
+          card={card}
+          text={text}
+          onPress={() => navigation.navigate('Orders')}
+        />
+      </View>
+
+      {/* ------------------------------------------------------------
           MENU SECTIONS (Navigation items)
          ------------------------------------------------------------ */}
       <View style={[styles.section, { borderBottomColor: border }]}>
         <MenuItem
           isDark={isDarkMode}
           icon="calendar-outline"
-          title="ההזמנות שלי"
+          title="היסטוריית הזמנות"
           onPress={() => navigation.navigate('Orders')}
         />
 
@@ -236,6 +263,30 @@ export default function ProfileScreen() {
         </View>
       </Modal>
     </ScrollView>
+  );
+}
+
+/* =====================================================================
+   ACTION BUTTON SUB-COMPONENT
+   One of the three main profile buttons (icon in a circle + label).
+===================================================================== */
+
+type ActionButtonProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  card: string;
+  text: string;
+  onPress: () => void;
+};
+
+function ActionButton({ icon, label, card, text, onPress }: ActionButtonProps) {
+  return (
+    <TouchableOpacity style={styles.actionBtn} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.actionIcon, { backgroundColor: card }]}>
+        <Ionicons name={icon} size={26} color="#00D5FF" />
+      </View>
+      <Text style={[styles.actionLabel, { color: text }]}>{label}</Text>
+    </TouchableOpacity>
   );
 }
 
@@ -358,6 +409,32 @@ const styles = StyleSheet.create({
   },
   statDivider: {
     width: 1,
+  },
+
+  /* Main actions row (upload / messages / booking history) */
+  actions: {
+    flexDirection: 'row-reverse',
+    justifyContent: 'space-around',
+    paddingVertical: 20,
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+  },
+  actionBtn: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 8,
+  },
+  actionIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  actionLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    textAlign: 'center',
   },
 
   /* Menu section */

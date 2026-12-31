@@ -44,6 +44,7 @@ import InfluencerScreen from '../screens/InfluencerScreen';
 import SavesScreen from '../screens/SavesScreen';
 import LikedScreen from '../screens/LikedScreen';
 import OrdersScreen from '../screens/OrdersScreen';
+import MessagesScreen from '../screens/MessagesScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import AddVideoScreen from '../screens/AddVideoScreen';
 import SearchScreen from '../screens/SearchScreen';
@@ -57,6 +58,7 @@ export type ProfileStackParamList = {
   Saves: undefined;
   Liked: undefined;
   Orders: undefined;
+  Messages: undefined;
   Settings: undefined;
 };
 
@@ -103,6 +105,8 @@ function ProfileNavigator() {
       <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
       {/* Orders / reservations history */}
       <ProfileStack.Screen name="Orders" component={OrdersScreen} />
+      {/* Messages with trip creators (empty state for now) */}
+      <ProfileStack.Screen name="Messages" component={MessagesScreen} />
       {/* Saved videos / trips */}
       <ProfileStack.Screen name="Saves" component={SavesScreen} />
       {/* Liked videos / trips */}

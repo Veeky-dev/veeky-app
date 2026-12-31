@@ -45,7 +45,7 @@ export default function OrdersScreen() {
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
 
-        <Text style={styles.title}>ההזמנות שלי</Text>
+        <Text style={styles.title}>היסטוריית הזמנות</Text>
       </View>
 
       {/* ------------------------------------------------------------
