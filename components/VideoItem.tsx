@@ -65,6 +65,7 @@ import CommentsModal from './CommentsModal';
 import ItineraryModal from './ItineraryModal';
 import CaptionSheet from './CaptionSheet';
 import { space } from '../theme/spacing';
+import { colors } from '../theme/colors';
 import { elevation } from '../theme/elevation';
 
 // Full-screen height/width
@@ -932,14 +933,14 @@ const overlayStyles = StyleSheet.create({
     fontWeight: '700',
   },
   bookBtn: {
-    backgroundColor: '#00D5FF',
+    backgroundColor: colors.sunset,
     paddingVertical: space.md,
     borderRadius: 12,
     flex: 1,
     alignItems: 'center',
   },
   bookBtnText: {
-    color: '#000',
+    color: '#fff',
     fontSize: 15,
     fontWeight: '700',
   },

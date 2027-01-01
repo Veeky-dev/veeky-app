@@ -47,6 +47,7 @@ import MessagesScreen from '../screens/MessagesScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import AddVideoScreen from '../screens/AddVideoScreen';
 import SearchScreen from '../screens/SearchScreen';
+import { colors } from '../theme/colors';
 
 /**
  * Type definitions for the stack that holds all profile-related screens.
@@ -136,17 +137,17 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false, // We manage headers manually per screen if needed
         tabBarStyle: {
-          backgroundColor: 'black',
-          borderTopColor: '#222',
+          backgroundColor: colors.night,
+          borderTopColor: colors.cardLine,
         },
-        tabBarActiveTintColor: '#fff',
-        tabBarInactiveTintColor: '#888',
+        tabBarActiveTintColor: colors.sunset,
+        tabBarInactiveTintColor: colors.textMuted,
         tabBarIcon: ({ color, size }) => {
           // Determine the icon based on the current route name
-          let iconName: keyof typeof Ionicons.glyphMap = 'home-outline';
+          let iconName: keyof typeof Ionicons.glyphMap = 'compass-outline';
 
-          if (route.name === 'Home') iconName = 'home-outline';
-          else if (route.name === 'Profile') iconName = 'person-outline';
+          if (route.name === 'Home') iconName = 'compass-outline'; // explore trips
+          else if (route.name === 'Profile') iconName = 'person-circle-outline';
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },

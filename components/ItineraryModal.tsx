@@ -36,6 +36,7 @@ import { Ionicons } from '@expo/vector-icons';
 // VideoData type is imported from VideoFeed – describes the trip info
 import { VideoData } from './VideoFeed';
 import { buildTripItems, formatPrice, parsePrice, TripItem } from '../utils/tripItems';
+import { colors } from '../theme/colors';
 import TripSummaryModal from './TripSummaryModal';
 
 type Props = {
@@ -99,7 +100,7 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
           </View>
 
           <TouchableOpacity onPress={onClose}>
-            <Ionicons name="close" size={28} color="#fff" />
+            <Ionicons name="close" size={28} color={colors.text} />
           </TouchableOpacity>
         </View>
 
@@ -128,9 +129,9 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
                   <Ionicons
                     name={on ? 'checkbox' : 'square-outline'}
                     size={24}
-                    color={on ? '#00D5FF' : '#666'}
+                    color={on ? colors.sea : colors.textMuted}
                   />
-                  <Ionicons name={item.icon} size={22} color={on ? '#fff' : '#666'} />
+                  <Ionicons name={item.icon} size={22} color={on ? '#fff' : colors.textMuted} />
                   <View style={styles.itemTexts}>
                     <Text style={[styles.itemTitle, !on && styles.itemOff]}>{item.title}</Text>
                     <Text style={styles.itemDetail}>{item.detail}</Text>
@@ -238,7 +239,7 @@ export default function ItineraryModal({ visible, video, onClose }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: colors.night,
   },
 
   // Header area
@@ -249,7 +250,7 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingTop: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#222',
+    borderBottomColor: colors.cardLine,
   },
 
   title: {
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
-    color: '#888',
+    color: colors.textSoft,
     fontSize: 14,
   },
 
@@ -289,14 +290,14 @@ const styles = StyleSheet.create({
   },
 
   sectionHint: {
-    color: '#888',
+    color: colors.textSoft,
     fontSize: 13,
     marginBottom: 10,
   },
 
   // Trip items (checkbox list)
   itemsCard: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: colors.card,
     borderRadius: 12,
     paddingHorizontal: 16,
     marginBottom: 24,
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
 
   itemRowDivider: {
     borderTopWidth: 1,
-    borderTopColor: '#2a2a2a',
+    borderTopColor: colors.cardLine,
   },
 
   itemTexts: {
@@ -326,7 +327,7 @@ const styles = StyleSheet.create({
   },
 
   itemDetail: {
-    color: '#888',
+    color: colors.textSoft,
     fontSize: 12,
     marginTop: 2,
   },
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
   },
 
   itemOff: {
-    color: '#666',
+    color: colors.textMuted,
     textDecorationLine: 'line-through',
   },
 
@@ -350,7 +351,7 @@ const styles = StyleSheet.create({
   },
 
   totalLabel: {
-    color: '#888',
+    color: colors.textSoft,
     fontSize: 14,
   },
 
@@ -361,12 +362,12 @@ const styles = StyleSheet.create({
   },
 
   bookBtnDisabled: {
-    backgroundColor: '#333',
+    backgroundColor: colors.cardLine,
   },
 
   // Each day card
   dayCard: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -381,24 +382,24 @@ const styles = StyleSheet.create({
 
   // Blue day badge (or gold for free day)
   dayBadge: {
-    backgroundColor: '#00D5FF',
+    backgroundColor: colors.sea,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
   },
 
   dayBadgeFree: {
-    backgroundColor: '#FFD700',
+    backgroundColor: colors.sun,
   },
 
   dayNumber: {
-    color: '#000',
+    color: colors.night,
     fontSize: 14,
     fontWeight: '700',
   },
 
   freeTag: {
-    color: '#FFD700',
+    color: colors.sun,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -415,7 +416,7 @@ const styles = StyleSheet.create({
   },
 
   activityTime: {
-    color: '#00D5FF',
+    color: colors.sea,
     fontSize: 13,
     fontWeight: '600',
     minWidth: 50, // aligns times in a column
@@ -431,19 +432,19 @@ const styles = StyleSheet.create({
   footer: {
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#222',
+    borderTopColor: colors.cardLine,
   },
 
   // Book now button
   bookBtn: {
-    backgroundColor: '#00D5FF',
+    backgroundColor: colors.sunset,
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
   },
 
   bookBtnText: {
-    color: '#000',
+    color: '#fff',
     fontSize: 16,
     fontWeight: '700',
   },

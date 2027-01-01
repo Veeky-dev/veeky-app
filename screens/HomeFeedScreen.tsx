@@ -41,6 +41,7 @@ import VideoFeed from '../components/VideoFeed';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/RootNavigator';
+import { colors } from '../theme/colors';
 
 type FilterType = 'All' | 'Trips' | 'Lodging' | 'Entertainment';
 
@@ -181,7 +182,7 @@ export default function HomeFeedScreen({ route }: any) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000', // Pure black Veeky theme
+    backgroundColor: colors.night,
   },
   filterBar: {
     flexDirection: 'row',
@@ -189,23 +190,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 12,
     paddingTop: 8,
-    paddingBottom: 4,
-    backgroundColor: '#000',
+    paddingBottom: 6,
+    backgroundColor: colors.night,
   },
   filterItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   filterItemActive: {
-    borderBottomWidth: 2,
-    borderBottomColor: '#fff',
+    backgroundColor: colors.sun,
+    borderRadius: 14,
   },
   filterText: {
-    color: '#999',
+    color: colors.textSoft,
     fontSize: 15,
     fontWeight: '500',
   },
   filterTextActive: {
-    color: '#fff',
+    color: colors.night,
+    fontWeight: '700',
   },
 });

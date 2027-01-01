@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { buildTripItems, formatPrice, parsePrice, TripItem } from '../utils/tripItems';
+import { colors } from '../theme/colors';
 
 type Props = {
   visible: boolean;
@@ -62,7 +63,7 @@ export default function TripSummaryModal({ visible, video, selectedIds, onClose 
       <View style={styles.container} onStartShouldSetResponder={() => true}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} accessibilityLabel="חזרה">
-            <Ionicons name="close" size={28} color="#fff" />
+            <Ionicons name="close" size={28} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>סיכום הזמנה</Text>
           <View style={{ width: 28 }} />
@@ -100,7 +101,7 @@ export default function TripSummaryModal({ visible, video, selectedIds, onClose 
                 disabled={travelers >= MAX_TRAVELERS}
                 accessibilityLabel="הוספת נוסע"
               >
-                <Ionicons name="add" size={20} color="#fff" />
+                <Ionicons name="add" size={20} color={colors.text} />
               </TouchableOpacity>
               <Text style={styles.stepValue}>{travelers}</Text>
               <TouchableOpacity
@@ -109,7 +110,7 @@ export default function TripSummaryModal({ visible, video, selectedIds, onClose 
                 disabled={travelers <= 1}
                 accessibilityLabel="הורדת נוסע"
               >
-                <Ionicons name="remove" size={20} color="#fff" />
+                <Ionicons name="remove" size={20} color={colors.text} />
               </TouchableOpacity>
             </View>
           </View>
@@ -173,7 +174,7 @@ export default function TripSummaryModal({ visible, video, selectedIds, onClose 
 
 // Rows use row-reverse so Hebrew reads right to left (the app layout is LTR)
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#000' },
+  container: { flex: 1, backgroundColor: colors.night },
   header: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
@@ -181,21 +182,21 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingTop: 60,
     borderBottomWidth: 1,
-    borderBottomColor: '#222',
+    borderBottomColor: colors.cardLine,
   },
   headerTitle: { color: '#fff', fontSize: 18, fontWeight: '700' },
   scroll: { flex: 1 },
   scrollContent: { padding: 16, paddingBottom: 32 },
   tripTitle: { color: '#fff', fontSize: 20, fontWeight: '700', textAlign: 'right' },
-  tripMeta: { color: '#888', fontSize: 14, marginTop: 4, marginBottom: 20, textAlign: 'right' },
+  tripMeta: { color: colors.textSoft, fontSize: 14, marginTop: 4, marginBottom: 20, textAlign: 'right' },
   sectionTitle: { color: '#fff', fontSize: 16, fontWeight: '700', marginBottom: 8, textAlign: 'right' },
-  sectionHint: { color: '#888', fontSize: 13, marginTop: -4, marginBottom: 10, textAlign: 'right' },
-  card: { backgroundColor: '#1a1a1a', borderRadius: 12, paddingHorizontal: 16, marginBottom: 24 },
+  sectionHint: { color: colors.textSoft, fontSize: 13, marginTop: -4, marginBottom: 10, textAlign: 'right' },
+  card: { backgroundColor: colors.card, borderRadius: 12, paddingHorizontal: 16, marginBottom: 24 },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  rowDivider: { borderTopWidth: 1, borderTopColor: '#2a2a2a' },
+  rowDivider: { borderTopWidth: 1, borderTopColor: colors.cardLine },
   rowTexts: { flex: 1 },
   rowTitle: { color: '#fff', fontSize: 15, fontWeight: '600', textAlign: 'right' },
-  rowDetail: { color: '#888', fontSize: 12, marginTop: 2, textAlign: 'right' },
+  rowDetail: { color: colors.textSoft, fontSize: 12, marginTop: 2, textAlign: 'right' },
   rowPrice: { color: '#fff', fontSize: 14, fontWeight: '700' },
   stepperCard: {
     flexDirection: 'row-reverse',
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#333',
+    backgroundColor: colors.cardLine,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -219,21 +220,21 @@ const styles = StyleSheet.create({
     width: 56,
     paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: colors.card,
     alignItems: 'center',
   },
-  dateChipRange: { backgroundColor: 'rgba(0,213,255,0.25)' },
-  dateChipStart: { backgroundColor: '#00D5FF' },
-  dateWeekday: { color: '#888', fontSize: 12 },
+  dateChipRange: { backgroundColor: 'rgba(20,195,201,0.25)' },
+  dateChipStart: { backgroundColor: colors.sea },
+  dateWeekday: { color: colors.textSoft, fontSize: 12 },
   dateDay: { color: '#fff', fontSize: 15, fontWeight: '700', marginTop: 2 },
-  dateTextStart: { color: '#000' },
-  footer: { padding: 16, borderTopWidth: 1, borderTopColor: '#222' },
+  dateTextStart: { color: colors.night },
+  footer: { padding: 16, borderTopWidth: 1, borderTopColor: colors.cardLine },
   totalRow: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  totalLabel: { color: '#888', fontSize: 14 },
+  totalLabel: { color: colors.textSoft, fontSize: 14 },
   totalValue: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  confirmBtn: { backgroundColor: '#00D5FF', paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
-  confirmBtnOff: { backgroundColor: '#333' },
-  confirmText: { color: '#000', fontSize: 16, fontWeight: '700' },
+  confirmBtn: { backgroundColor: colors.sunset, paddingVertical: 16, borderRadius: 12, alignItems: 'center' },
+  confirmBtnOff: { backgroundColor: colors.cardLine },
+  confirmText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   doneBox: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 16 },
   doneText: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });

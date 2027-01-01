@@ -64,6 +64,7 @@ import ItineraryModal from './ItineraryModal';
 import TripSummaryModal from './TripSummaryModal';
 import CaptionSheet from './CaptionSheet';
 import { space } from '../theme/spacing';
+import { colors } from '../theme/colors';
 import { elevation } from '../theme/elevation';
 import FeedStatus from './FeedStatus';
 import VideoLoadState from './VideoLoadState';
@@ -1038,14 +1039,14 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   bookBtn: {
-    backgroundColor: '#00D5FF',
+    backgroundColor: colors.sunset,
     paddingVertical: space.md,
     borderRadius: 12,
     flex: 1,
     alignItems: 'center',
   },
   bookBtnText: {
-    color: '#000',
+    color: '#fff',
     fontSize: 15,
     fontWeight: '700',
   },

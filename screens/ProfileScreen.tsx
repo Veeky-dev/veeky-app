@@ -45,6 +45,7 @@ import { ProfileStackParamList } from '../navigation/RootNavigator';
 import { storage } from '../utils/storage';
 import { useTheme } from '../context/ThemeContext';
 import { authService } from '../services/authService';
+import { colors } from '../theme/colors';
 
 export default function ProfileScreen() {
   const navigation =
@@ -102,11 +103,11 @@ export default function ProfileScreen() {
   );
 
   // Dynamic theme colors
-  const bg = isDarkMode ? '#000' : '#fff';
-  const border = isDarkMode ? '#222' : '#ddd';
+  const bg = isDarkMode ? colors.night : '#fff';
+  const border = isDarkMode ? colors.cardLine : '#ddd';
   const text = isDarkMode ? '#fff' : '#000';
-  const subtext = isDarkMode ? '#888' : '#666';
-  const card = isDarkMode ? '#1a1a1a' : '#f0f0f0';
+  const subtext = isDarkMode ? colors.textSoft : '#666';
+  const card = isDarkMode ? colors.card : '#f0f0f0';
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: bg }]}>
@@ -114,7 +115,7 @@ export default function ProfileScreen() {
           PROFILE HEADER (avatar + email)
          ------------------------------------------------------------ */}
       <View style={[styles.header, { borderBottomColor: border }]}>
-        <View style={[styles.avatarContainer, { backgroundColor: card }]}>
+        <View style={[styles.avatarContainer, { backgroundColor: card, borderColor: colors.sea }]}>
           <Text style={styles.avatar}>👤</Text>
         </View>
 
@@ -153,23 +154,23 @@ export default function ProfileScreen() {
          ------------------------------------------------------------ */}
       <View style={[styles.actions, { borderBottomColor: border }]}>
         <ActionButton
-          icon="cloud-upload-outline"
+          icon="videocam"
           label="העלאת סרטון"
-          card={card}
+          card={colors.sunset}
           text={text}
           onPress={() => navigation.navigate('AddVideo')}
         />
         <ActionButton
-          icon="chatbubbles-outline"
+          icon="chatbubbles"
           label="הודעות"
-          card={card}
+          card={colors.sky}
           text={text}
           onPress={() => navigation.navigate('Messages')}
         />
         <ActionButton
-          icon="receipt-outline"
+          icon="airplane"
           label="היסטוריית הזמנות"
-          card={card}
+          card={colors.palm}
           text={text}
           onPress={() => navigation.navigate('Orders')}
         />
@@ -283,7 +284,7 @@ function ActionButton({ icon, label, card, text, onPress }: ActionButtonProps) {
   return (
     <TouchableOpacity style={styles.actionBtn} onPress={onPress} activeOpacity={0.7}>
       <View style={[styles.actionIcon, { backgroundColor: card }]}>
-        <Ionicons name={icon} size={26} color="#00D5FF" />
+        <Ionicons name={icon} size={26} color="#fff" />
       </View>
       <Text style={[styles.actionLabel, { color: text }]}>{label}</Text>
     </TouchableOpacity>
@@ -325,7 +326,7 @@ function MenuItem({ isDark, icon, title, onPress, disabled }: MenuItemProps) {
                 ? '#444'
                 : '#ccc'
               : isDark
-              ? '#fff'
+              ? colors.sea
               : '#000'
           }
         />
@@ -371,6 +372,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
+    borderWidth: 3,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -513,7 +515,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logoutText: {
-    color: '#FF3B5C',
+    color: colors.sunset,
     fontSize: 16,
     fontWeight: '600',
   },
